@@ -1,0 +1,209 @@
+openapi: "3.0.3"
+info:
+  title: "API de Produtos de Cabelo"
+  version: "1.0.0"
+  description: "API REST para gerenciamento de um catálogo de produtos capilares. Permite listar, cadastrar, buscar e remover produtos, além de registrar avaliações de clientes."
+servers:
+  - url: "https://api.cabelo.exemplo.com/v1"
+    description: "Produção"
+
+paths:
+  /produtos:
+    get:
+      summary: "Listar todos os produtos"
+      operationId: "listProducts"
+      tags: ["Produtos"]
+      responses:
+        "200":
+          description: "Lista de produtos retornada com sucesso"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produto"
+
+    post:
+      summary: "Cadastrar um novo produto"
+      operationId: "createProduct"
+      tags: ["Produtos"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoProduto"
+      responses:
+        "201":
+          description: "Produto cadastrado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+        "400":
+          description: "Dados inválidos na requisição"
+
+  /produtos/{id}:
+    get:
+      summary: "Buscar produto por ID"
+      operationId: "getProductById"
+      tags: ["Produtos"]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID único do produto"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Produto encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+        "404":
+          description: "Produto não encontrado"
+
+    put:
+      summary: "Atualizar produto por ID"
+      operationId: "updateProduct"
+      tags: ["Produtos"]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID único do produto a ser atualizado"
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoProduto"
+      responses:
+        "200":
+          description: "Produto atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+        "400":
+          description: "Dados inválidos na requisição"
+        "404":
+          description: "Produto não encontrado"
+
+    delete:
+      summary: "Remover produto por ID"
+      operationId: "deleteProduct"
+      tags: ["Produtos"]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID único do produto a ser removido"
+          schema:
+            type: string
+      responses:
+        "204":
+          description: "Produto removido com sucesso"
+        "404":
+          description: "Produto não encontrado"
+
+  /produtos/{id}/avaliacoes:
+    post:
+      summary: "Adicionar avaliação a um produto"
+      operationId: "addReview"
+      tags: ["Avaliações"]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID do produto a ser avaliado"
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovaAvaliacao"
+      responses:
+        "201":
+          description: "Avaliação registrada com sucesso"
+        "400":
+          description: "Dados inválidos"
+        "404":
+          description: "Produto não encontrado"
+
+components:
+  schemas:
+    Produto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "prod-001"
+        nome:
+          type: string
+          example: "Shampoo Hidratante Intensivo"
+        marca:
+          type: string
+          example: "Kerastase"
+        categoria:
+          type: string
+          enum: [shampoo, condicionador, mascara, oleo, leave-in, finalizador]
+          example: "shampoo"
+        tipoCabelo:
+          type: string
+          example: "Cabelos secos e danificados"
+        precoReais:
+          type: number
+          format: float
+          example: 89.90
+        volumeMl:
+          type: integer
+          example: 300
+
+    NovoProduto:
+      type: object
+      required: [nome, marca, categoria, tipoCabelo, precoReais, volumeMl]
+      properties:
+        nome:
+          type: string
+          example: "Máscara de Nutrição Profunda"
+        marca:
+          type: string
+          example: "TRESemmé"
+        categoria:
+          type: string
+          enum: [shampoo, condicionador, mascara, oleo, leave-in, finalizador]
+          example: "mascara"
+        tipoCabelo:
+          type: string
+          example: "Cabelos cacheados e ressecados"
+        precoReais:
+          type: number
+          format: float
+          example: 34.90
+        volumeMl:
+          type: integer
+          example: 400
+
+    NovaAvaliacao:
+      type: object
+      required: [nota, comentario, nomeCliente]
+      properties:
+        nota:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 5
+          example: 4.5
+        comentario:
+          type: string
+          example: "Deixou meu cabelo muito mais hidratado após a primeira uso!"
+        nomeCliente:
+          type: string
+          example: "Ana Paula"
